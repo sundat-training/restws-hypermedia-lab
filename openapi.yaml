@@ -1,0 +1,225 @@
+openapi: "3.1.0"
+info:
+  title: "Bookstore API with HATEOAS"
+  description: "REST API with Hypermedia links (HAL format)"
+  version: "1.0.0"
+
+servers:
+  - url: "http://localhost:3005"
+    description: "Hypermedia API Server"
+
+paths:
+  /books:
+    get:
+      summary: "Liste aller Bücher"
+      description: "Gibt paginierte Liste mit _links und _embedded zurück"
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: embed
+          in: query
+          schema:
+            type: string
+            enum: [author]
+      responses:
+        "200":
+          description: "Paginated Liste mit HATEOAS-Links"
+          content:
+            application/hal+json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        title:
+                          type: string
+                        author_id:
+                          type: integer
+                        price:
+                          type: number
+                        _links:
+                          type: object
+                          properties:
+                            self:
+                              type: object
+                              properties:
+                                href:
+                                  type: string
+                            collection:
+                              type: object
+                              properties:
+                                href:
+                                  type: string
+                            update:
+                              type: object
+                              properties:
+                                href:
+                                  type: string
+                                method:
+                                  type: string
+                            delete:
+                              type: object
+                              properties:
+                                href:
+                                  type: string
+                                method:
+                                  type: string
+                            author:
+                              type: object
+                              properties:
+                                href:
+                                  type: string
+                  meta:
+                    type: object
+                  _links:
+                    type: object
+
+    post:
+      summary: "Neues Buch erstellen"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - author_id
+                - price
+              properties:
+                title:
+                  type: string
+                author_id:
+                  type: integer
+                price:
+                  type: number
+      responses:
+        "201":
+          description: "Buch erstellt mit Location-Header"
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/hal+json:
+              schema:
+                type: object
+
+  /books/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      summary: "Einzelnes Buch mit HATEOAS"
+      parameters:
+        - name: embed
+          in: query
+          schema:
+            type: string
+            enum: [author]
+      responses:
+        "200":
+          description: "Buch mit _links und optional _embedded"
+          content:
+            application/hal+json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  title:
+                    type: string
+                  author_id:
+                    type: integer
+                  price:
+                    type: number
+                  _links:
+                    type: object
+                  _embedded:
+                    type: object
+        "404":
+          description: "Buch nicht gefunden"
+
+    put:
+      summary: "Buch aktualisieren"
+      responses:
+        "200":
+          description: "Buch aktualisiert"
+        "404":
+          description: "Buch nicht gefunden"
+
+    delete:
+      summary: "Buch löschen"
+      responses:
+        "204":
+          description: "Buch gelöscht"
+        "404":
+          description: "Buch nicht gefunden"
+
+  /authors:
+    get:
+      summary: "Liste aller Autoren"
+      responses:
+        "200":
+          description: "Liste mit HATEOAS-Links"
+          content:
+            application/hal+json:
+              schema:
+                type: object
+
+    post:
+      summary: "Neuen Autor erstellen"
+      responses:
+        "201":
+          description: "Autor erstellt"
+
+  /authors/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      summary: "Einzelner Autor mit Büchern"
+      responses:
+        "200":
+          description: "Autor mit _embedded: books"
+          content:
+            application/hal+json:
+              schema:
+                type: object
+        "404":
+          description: "Autor nicht gefunden"
+
+components:
+  schemas:
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author_id:
+          type: integer
+        price:
+          type: number

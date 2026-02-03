@@ -1,0 +1,6 @@
+{
+  "name": "hypermedia-php",
+  "version": "1.0.0",
+  "description": "Hypermedia Bookstore API - PHP",
+  "require": {}
+}

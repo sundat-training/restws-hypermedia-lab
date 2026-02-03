@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # PHP Server
+  php:
+    build: ./php
+    container_name: hypermedia-php
+    ports:
+      - "3005:3000"
+    volumes:
+      - ./php:/app
+    restart: unless-stopped
+
+  # Node.js Server
+  nodejs:
+    build: ./nodejs
+    container_name: hypermedia-nodejs
+    ports:
+      - "3005:3000"
+    volumes:
+      - ./nodejs:/app
+    restart: unless-stopped
+
+  # C# Server
+  csharp:
+    build: ./csharp
+    container_name: hypermedia-csharp
+    ports:
+      - "3005:3000"
+    volumes:
+      - ./csharp:/app
+    restart: unless-stopped
+
+networks:
+  default:
+    name: hypermedia-network

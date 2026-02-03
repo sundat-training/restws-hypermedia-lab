@@ -1,0 +1,112 @@
+# Hypermedia Lab Tests
+# Starte zuerst: docker compose up -d
+
+# ============================================
+# BOOKS mit HATEOAS
+# ============================================
+
+# GET alle Bücher mit Pagination-Links
+GET http://localhost:3005/books?page=1&limit=10
+
+###
+
+# GET einzelnes Buch mit _links
+GET http://localhost:3005/books/1
+
+###
+
+# GET Buch mit _embedded: author
+GET http://localhost:3005/books/1?embed=author
+
+###
+
+# POST neues Buch
+POST http://localhost:3005/books
+Content-Type: application/json
+
+{
+  "title": "Neues Buch",
+  "author_id": 1,
+  "price": 19.99
+}
+
+###
+
+# PUT Buch aktualisieren
+PUT http://localhost:3005/books/1
+Content-Type: application/json
+
+{
+  "price": 24.99
+}
+
+###
+
+# DELETE Buch
+DELETE http://localhost:3005/books/1
+
+###
+
+# ============================================
+# AUTHORS mit HATEOAS
+# ============================================
+
+# GET alle Autoren
+GET http://localhost:3005/authors
+
+###
+
+# GET einzelner Autor mit _embedded: books
+GET http://localhost:3005/authors/1
+
+###
+
+# ============================================
+# PAGINATION LINKS VERIFIZIEREN
+# ============================================
+
+# Erste Seite
+GET http://localhost:3005/books?page=1&limit=5
+
+# Zweite Seite (sollte previous und next haben)
+GET http://localhost:3005/books?page=2&limit=5
+
+# Letzte Seite
+GET http://localhost:3005/books?page=3&limit=5
+
+###
+
+# ============================================
+# HATEOAS LINKS STRUKTUR PRÜFEN
+# ============================================
+
+# Prüfe ob _links vorhanden sind
+GET http://localhost:3005/books/1
+
+# Erwartete Struktur:
+# {
+#   "id": 1,
+#   "_links": {
+#     "self": { "href": "/books/1" },
+#     "collection": { "href": "/books" },
+#     "update": { "href": "/books/1", "method": "PUT" },
+#     "delete": { "href": "/books/1", "method": "DELETE" },
+#     "author": { "href": "/authors/1" }
+#   }
+# }
+
+###
+
+# Prüfe ob _embedded mit author vorhanden ist
+GET http://localhost:3005/books/1?embed=author
+
+# Erwartete Struktur:
+# {
+#   "_embedded": {
+#     "author": {
+#       "id": 1,
+#       "name": "Julia Donaldson",
+#       "_links": { "self": { "href": "/authors/1" } }
+#     }
+#   }
+# }
